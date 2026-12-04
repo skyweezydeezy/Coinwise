@@ -72,4 +72,4 @@ Coinwise works on its own and also comes in the [WoW AddOns](https://github.com/
 - [Wayflare](https://github.com/skyweezydeezy/Wayflare): search NPCs on the World Map
 - [RealmPulse](https://github.com/skyweezydeezy/RealmPulse): a movable latency light
 
-The [all-in-one Windows installer](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/Update-WoW-AddOns.zip) installs and updates all three. They don't depend on each other, and each keeps its own settings.
+The [Windows setup](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/WoW-AddOns-Setup.exe) installs all three with a few clicks. They don't depend on each other, and each keeps its own settings.
