@@ -73,3 +73,7 @@ Coinwise works on its own and also comes in the [WoW AddOns](https://github.com/
 - [RealmPulse](https://github.com/skyweezydeezy/RealmPulse): a movable latency light
 
 The [Windows setup](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/WoW-AddOns-Setup.exe) installs all three with a few clicks. They don't depend on each other, and each keeps its own settings.
+
+## License
+
+Coinwise is free software under the [GNU General Public License v3](LICENSE.md). A copy of the license ships inside the addon folder.

@@ -6,6 +6,7 @@
 ## IconTexture: Interface\Icons\INV_Misc_Coin_01
 ## SavedVariables: CoinwiseDB
 ## X-Website: https://github.com/skyweezydeezy/Coinwise
+## X-License: GPL-3.0
 
 Core.lua
 Prices.lua
