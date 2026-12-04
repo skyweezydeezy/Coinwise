@@ -506,7 +506,7 @@ end
 local function placeLauncher()
     restorePosition(launcher, "launcher", function()
         if Minimap then
-            launcher:SetPoint("CENTER", Minimap, "CENTER", -Minimap:GetWidth() * 0.40, -Minimap:GetHeight() * 0.30)
+            launcher:SetPoint("CENTER", Minimap, "CENTER", -Minimap:GetWidth() * 0.49, -Minimap:GetHeight() * 0.09)
         else
             launcher:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -175, -100)
         end
