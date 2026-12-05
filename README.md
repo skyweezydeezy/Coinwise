@@ -71,15 +71,15 @@ You can also turn off automatic junk selling, stop the window opening by itself,
 
 Other addons can read Coinwise's decisions through `CoinwiseAPI`; see the top of [`API.lua`](Coinwise/API.lua).
 
-## Part of the WoW AddOns family
+## Part of the Forever Addons family
 
-Coinwise works on its own and also comes in the [WoW AddOns](https://github.com/skyweezydeezy/WoW-AddOns) bundle with:
+Coinwise works on its own and also comes in the [Forever Addons](https://github.com/skyweezydeezy/ForeverAddons) bundle with:
 
 - [Wayflare](https://github.com/skyweezydeezy/Wayflare): search NPCs on the World Map
 - [RealmPulse](https://github.com/skyweezydeezy/RealmPulse): a movable latency light
 - [Packwise](https://github.com/skyweezydeezy/Packwise): all your bags in one sorted window
 
-The [Windows setup](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/WoW-AddOns-Setup.exe) installs them all with a few clicks. None of them needs another, and each keeps its own settings.
+The [Windows setup](https://github.com/skyweezydeezy/ForeverAddons/releases/latest/download/ForeverAddons-Setup.exe) installs them all with a few clicks. None of them needs another, and each keeps its own settings.
 
 ## License
 
