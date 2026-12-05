@@ -2,7 +2,7 @@
 ## Title: |cfff2c14eCoinwise|r
 ## Notes: Decides what to vendor, auction or keep, then sells it for you a click at a time.
 ## Author: SWD
-## Version: 0.2.0
+## Version: 0.2.1
 ## IconTexture: Interface\Icons\INV_Misc_Coin_01
 ## SavedVariables: CoinwiseDB
 ## X-Website: https://github.com/skyweezydeezy/Coinwise

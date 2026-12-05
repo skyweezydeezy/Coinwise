@@ -128,6 +128,15 @@ local function drawAction()
             big:SetText("Posting…")
             big:Disable()
             status:SetText("")
+        elseif AH.state == "confirm" and AH.Pending() then
+            local post = AH.Pending()
+            big:SetText(string.format("Confirm %s%s for %s", post.job.name, post.count > 1 and (" x" .. post.count) or "",
+                CW.Money(post.job.unit * post.count)))
+            big.action = AH.ConfirmPost
+            first:SetText("Skip for now")
+            first.action = AH.Skip
+            first:Show()
+            status:SetText("The auction house wants a second click for this price. Click again to post it, or skip it.")
         elseif AH.state == "ready" and AH.Current() then
             local job = AH.Current()
             local now = CW.SlotItem(job.bag, job.slot)

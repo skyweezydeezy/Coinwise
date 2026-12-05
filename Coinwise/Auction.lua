@@ -15,7 +15,8 @@ AH.supported = modern or legacy
 
 local skipped = {}
 local check -- the price lookup in flight
-local CHECK_TIMEOUT, STALE_AFTER = 6, 30 * 60
+local pending -- a post the auction house asked her to confirm
+local CHECK_TIMEOUT, STALE_AFTER, THROTTLE_WAIT = 6, 30 * 60, 0.25
 
 local function duration()
     return CoinwiseDB.settings.duration or 2
@@ -49,14 +50,30 @@ local function isCommodity(bag, slot)
     return ok and status == Enum.ItemCommodityStatus.Commodity
 end
 
+-- The key from the bag slot carries the item level, so gear is priced against the
+-- same version of the item. MakeItemKey(itemID) alone would use item level 0.
+local function keyFor(job)
+    if C_AuctionHouse.GetItemKeyFromItem then
+        local ok, key = pcall(C_AuctionHouse.GetItemKeyFromItem, ItemLocation:CreateFromBagAndSlot(job.bag, job.slot))
+        if ok and key then return key end
+    end
+    return C_AuctionHouse.MakeItemKey(job.itemID)
+end
+
 local function sendModern(job)
-    job.key = C_AuctionHouse.MakeItemKey(job.itemID)
+    job.key = keyFor(job)
     job.commodity = isCommodity(job.bag, job.slot)
     local sorts = {}
     if Enum and Enum.AuctionHouseSortOrder then
         sorts[1] = {sortOrder = Enum.AuctionHouseSortOrder.Price, reverseSort = false}
     end
-    return pcall(C_AuctionHouse.SendSearchQuery, job.key, sorts, true)
+    local search = C_AuctionHouse.SendSellSearchQuery or C_AuctionHouse.SendSearchQuery
+    return pcall(search, job.key, sorts, true)
+end
+
+-- Searches share a server throttle; a search sent while it is busy is dropped.
+local function throttleReady()
+    return not C_AuctionHouse.IsThrottledMessageSystemReady or C_AuctionHouse.IsThrottledMessageSystemReady()
 end
 
 local function sendLegacy(job)
@@ -119,7 +136,31 @@ CW.On("AUCTION_ITEM_LIST_UPDATE", function()
     finishCheck(cheapest, quantity)
 end)
 
-local function nextCheck()
+local nextCheck
+
+local function failCheck(job)
+    if check ~= job then return end
+    check = nil
+    AH.failedChecks = AH.failedChecks + 1
+    nextCheck()
+end
+
+local function startCheck(job)
+    if check ~= job or not AH.open then return end
+    if modern and not throttleReady() then
+        job.waited = (job.waited or 0) + THROTTLE_WAIT
+        if job.waited > CHECK_TIMEOUT then return failCheck(job) end
+        return C_Timer.After(THROTTLE_WAIT, function() startCheck(job) end)
+    end
+    local started = modern and sendModern(job) or (legacy and sendLegacy(job))
+    if not started then
+        check = nil
+        return nextCheck()
+    end
+    C_Timer.After(CHECK_TIMEOUT, function() failCheck(job) end)
+end
+
+nextCheck = function()
     if not AH.open or not AH.jobs then return end
     AH.jobIndex = AH.jobIndex + 1
     local job = AH.jobs[AH.jobIndex]
@@ -130,18 +171,7 @@ local function nextCheck()
     end
     check = job
     job.done = nextCheck
-    local started = modern and sendModern(job) or (legacy and sendLegacy(job))
-    if not started then
-        check = nil
-        return nextCheck()
-    end
-    C_Timer.After(CHECK_TIMEOUT, function()
-        if check == job then
-            check = nil
-            AH.failedChecks = AH.failedChecks + 1
-            nextCheck()
-        end
-    end)
+    startCheck(job)
 end
 
 -- Looks up the current price of every bag item that might be worth auctioning.
@@ -194,10 +224,11 @@ function AH.BuildQueue()
 end
 
 function AH.Current()
-    return AH.state == "ready" and AH.queue[1] or nil
+    return (AH.state == "ready" or AH.state == "confirm") and AH.queue[1] or nil
 end
 
 local function dropItem(itemID)
+    pending = nil
     for index = #AH.queue, 1, -1 do
         if AH.queue[index].itemID == itemID then table.remove(AH.queue, index) end
     end
@@ -233,17 +264,25 @@ local function legacyDeposit(count, bid, buyout)
     return nil
 end
 
+-- PostItem and PostCommodity return true when the auction house wants the post
+-- confirmed (for example, a price far from the going rate). Nothing is listed until
+-- the matching Confirm call is made with the same arguments, so hand that back.
 local function postModern(job, count)
     local location = ItemLocation:CreateFromBagAndSlot(job.bag, job.slot)
+    local length = duration()
     if isCommodity(job.bag, job.slot) then
-        local deposit = C_AuctionHouse.CalculateCommodityDeposit(job.itemID, duration(), count)
+        local deposit = C_AuctionHouse.CalculateCommodityDeposit(job.itemID, length, count)
         if deposit and deposit > GetMoney() then return false, "You don't have enough gold for the deposit." end
-        C_AuctionHouse.PostCommodity(location, duration(), count, job.unit)
+        if C_AuctionHouse.PostCommodity(location, length, count, job.unit) then
+            return true, deposit, function() C_AuctionHouse.ConfirmPostCommodity(location, length, count, job.unit) end
+        end
         return true, deposit
     end
-    local deposit = C_AuctionHouse.CalculateItemDeposit(location, duration(), count)
+    local deposit = C_AuctionHouse.CalculateItemDeposit(location, length, count)
     if deposit and deposit > GetMoney() then return false, "You don't have enough gold for the deposit." end
-    C_AuctionHouse.PostItem(location, duration(), count, nil, job.unit)
+    if C_AuctionHouse.PostItem(location, length, count, nil, job.unit) then
+        return true, deposit, function() C_AuctionHouse.ConfirmPostItem(location, length, count, nil, job.unit) end
+    end
     return true, deposit
 end
 
@@ -274,23 +313,8 @@ local function legacyPutBack(job)
     end
 end
 
--- Called from her click: Blizzard only allows posting from a real click.
-function AH.PostNext()
-    local job = AH.Current()
-    if not job then return end
-    local now = CW.SlotItem(job.bag, job.slot)
-    if not now or now.itemID ~= job.itemID or now.isLocked then
-        table.remove(AH.queue, 1)
-        AH.state = #AH.queue > 0 and "ready" or "done"
-        return CW.Refresh()
-    end
-    local count = now.stackCount or job.count
-    local ok, result, deposit = pcall(modern and postModern or postLegacy, job, count)
-    if not ok or not result then
-        AH.message = (ok and deposit) or "Couldn't post that item."
-        if not ok then legacyPutBack(job) end
-        return CW.Refresh()
-    end
+-- Waits for the posted item to leave her bags, then moves on to the next one.
+local function awaitPost(job, count, deposit)
     AH.state, AH.message = "posting", nil
     local function settle(final)
         if AH.state ~= "posting" then return end
@@ -314,6 +338,56 @@ function AH.PostNext()
     CW.Refresh()
 end
 
+local function slotStillHolds(job)
+    local now = CW.SlotItem(job.bag, job.slot)
+    if not now or now.itemID ~= job.itemID or now.isLocked then return nil end
+    return now
+end
+
+-- Called from her click: Blizzard only allows posting from a real click.
+function AH.PostNext()
+    if AH.state ~= "ready" then return end
+    local job = AH.Current()
+    if not job then return end
+    local now = slotStillHolds(job)
+    if not now then
+        table.remove(AH.queue, 1)
+        AH.state = #AH.queue > 0 and "ready" or "done"
+        return CW.Refresh()
+    end
+    local count = now.stackCount or job.count
+    local ok, result, deposit, confirm = pcall(modern and postModern or postLegacy, job, count)
+    if not ok or not result then
+        AH.message = (ok and deposit) or "Couldn't post that item."
+        if not ok then legacyPutBack(job) end
+        return CW.Refresh()
+    end
+    if confirm then
+        pending = {job = job, count = count, deposit = deposit, confirm = confirm}
+        AH.state, AH.message = "confirm", nil
+        return CW.Refresh()
+    end
+    awaitPost(job, count, deposit)
+end
+
+function AH.Pending()
+    return AH.state == "confirm" and pending or nil
+end
+
+-- Her second click, when the auction house asked to confirm the price.
+function AH.ConfirmPost()
+    local post = pending
+    if AH.state ~= "confirm" or not post or AH.queue[1] ~= post.job then return end
+    pending = nil
+    if not slotStillHolds(post.job) or not pcall(post.confirm) then
+        table.remove(AH.queue, 1)
+        AH.state = #AH.queue > 0 and "ready" or "done"
+        AH.message = (post.job.link or post.job.name) .. " didn't post."
+        return CW.Refresh()
+    end
+    awaitPost(post.job, post.count, post.deposit)
+end
+
 ---------------------------------------------------------------------------
 -- Open and close
 ---------------------------------------------------------------------------
@@ -334,7 +408,7 @@ end)
 CW.On("AUCTION_HOUSE_CLOSED", function()
     if not AH.open then return end
     AH.open, AH.state, AH.jobs, AH.queue = false, "idle", nil, {}
-    check = nil
+    check, pending = nil, nil
     if AH.posted > 0 then
         CW.Say(string.format("Posted %d auction%s. Deposits paid: %s. Sold items' gold arrives in your mailbox.",
             AH.posted, AH.posted == 1 and "" or "s", CW.Money(AH.deposits)))

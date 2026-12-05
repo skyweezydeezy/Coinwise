@@ -7,7 +7,7 @@ Made for World of Warcraft: Forever (interface 16001). No other addons needed.
 ## Install
 
 1. Exit WoW Forever.
-2. Extract [`Coinwise-0.2.0.zip`](https://github.com/skyweezydeezy/Coinwise/raw/refs/heads/main/downloads/Coinwise-0.2.0.zip) and copy the inner `Coinwise` folder into `World of Warcraft\_forever_\Interface\AddOns`.
+2. Extract [`Coinwise-0.2.1.zip`](https://github.com/skyweezydeezy/Coinwise/raw/refs/heads/main/downloads/Coinwise-0.2.1.zip) and copy the inner `Coinwise` folder into `World of Warcraft\_forever_\Interface\AddOns`.
 3. Check that `AddOns\Coinwise\Coinwise.toc` exists, start the game, and enable **Coinwise** in the character screen's **AddOns** menu if needed.
 
 ## How to use it
