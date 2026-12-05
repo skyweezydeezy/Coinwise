@@ -79,7 +79,7 @@ Coinwise works on its own and also comes in the [WoW AddOns](https://github.com/
 - [RealmPulse](https://github.com/skyweezydeezy/RealmPulse): a movable latency light
 - [Stashwise](https://github.com/skyweezydeezy/Stashwise): all your bags in one sorted window
 
-The [Windows setup](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/WoW-AddOns-Setup.exe) installs all three with a few clicks. They don't depend on each other, and each keeps its own settings.
+The [Windows setup](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/WoW-AddOns-Setup.exe) installs them all with a few clicks. None of them needs another, and each keeps its own settings.
 
 ## License
 
