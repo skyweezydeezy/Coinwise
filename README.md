@@ -7,7 +7,7 @@ Made for World of Warcraft: Forever (interface 16001). No other addons needed.
 ## Install
 
 1. Exit WoW Forever.
-2. Extract [`Coinwise-0.1.1.zip`](https://github.com/skyweezydeezy/Coinwise/raw/refs/heads/main/downloads/Coinwise-0.1.1.zip) and copy the inner `Coinwise` folder into `World of Warcraft\_forever_\Interface\AddOns`.
+2. Extract [`Coinwise-0.2.0.zip`](https://github.com/skyweezydeezy/Coinwise/raw/refs/heads/main/downloads/Coinwise-0.2.0.zip) and copy the inner `Coinwise` folder into `World of Warcraft\_forever_\Interface\AddOns`.
 3. Check that `AddOns\Coinwise\Coinwise.toc` exists, start the game, and enable **Coinwise** in the character screen's **AddOns** menu if needed.
 
 ## How to use it
@@ -65,14 +65,21 @@ You can also turn off automatic junk selling, stop the window opening by itself,
 - `/cw resetbutton`: move the minimap button back
 - `/cw resetwindow`: move the window back
 
+## Works with Packwise
+
+[Packwise](https://github.com/skyweezydeezy/Packwise) shows all your bags as one window. With Coinwise installed it sorts that window into **Auction**, **Vendor** and **Keep**, most valuable first, using the same decisions you see here. Alt-clicking an item in Packwise changes its tag in Coinwise too.
+
+Other addons can read Coinwise's decisions through `CoinwiseAPI`; see the top of [`API.lua`](Coinwise/API.lua).
+
 ## Part of the WoW AddOns family
 
 Coinwise works on its own and also comes in the [WoW AddOns](https://github.com/skyweezydeezy/WoW-AddOns) bundle with:
 
 - [Wayflare](https://github.com/skyweezydeezy/Wayflare): search NPCs on the World Map
 - [RealmPulse](https://github.com/skyweezydeezy/RealmPulse): a movable latency light
+- [Packwise](https://github.com/skyweezydeezy/Packwise): all your bags in one sorted window
 
-The [Windows setup](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/WoW-AddOns-Setup.exe) installs all three with a few clicks. They don't depend on each other, and each keeps its own settings.
+The [Windows setup](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/WoW-AddOns-Setup.exe) installs them all with a few clicks. None of them needs another, and each keeps its own settings.
 
 ## License
 

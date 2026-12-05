@@ -202,7 +202,7 @@ end
 -- Bag list
 ---------------------------------------------------------------------------
 
-local function afterChoiceChange()
+function CW.AfterChoiceChange()
     CW.Invalidate()
     local AH = CW.AH
     if AH.open and (AH.state == "ready" or AH.state == "done") then
@@ -219,7 +219,7 @@ local function cycleItem(row, mouseButton)
         local nextChoice = {keep = "vendor", vendor = "auction", auction = "keep"}
         CoinwiseDB.items[group.itemID] = nextChoice[group.decision.action] or "keep"
     end
-    afterChoiceChange()
+    CW.AfterChoiceChange()
 end
 
 local function rowTooltip(row)
@@ -313,7 +313,7 @@ local function createSettings(pane)
         row.control = button(row, 224, -1, 122, 24, "", function()
             onClick(row)
             confirmReset = false
-            afterChoiceChange()
+            CW.AfterChoiceChange()
         end)
         tooltip(row.control, help)
         settingRows[#settingRows + 1] = row
@@ -353,7 +353,7 @@ local function createSettings(pane)
             wipe(CoinwiseDB.items)
             confirmReset = false
             CW.Say("Forgot every item-by-item choice. Your settings above still apply.")
-            afterChoiceChange()
+            CW.AfterChoiceChange()
         else
             confirmReset = true
             drawSettings()

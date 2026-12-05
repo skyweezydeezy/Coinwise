@@ -51,6 +51,9 @@ end
 ---------------------------------------------------------------------------
 
 local refreshQueued, groupsDirty, groupsCache = false, true, nil
+-- Counts every time bag decisions may have changed, so other addons only
+-- hear about real changes (see API.lua).
+CW.generation = 0
 
 function CW.Refresh()
     if refreshQueued then return end
@@ -58,11 +61,13 @@ function CW.Refresh()
     C_Timer.After(0.05, function()
         refreshQueued = false
         if CW.UI then CW.UI.Draw() end
+        if CW.NotifyListeners then CW.NotifyListeners() end
     end)
 end
 
 function CW.Invalidate()
     groupsDirty = true
+    CW.generation = CW.generation + 1
     CW.Refresh()
 end
 
