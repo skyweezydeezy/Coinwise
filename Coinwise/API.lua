@@ -1,6 +1,6 @@
 local _, CW = ...
 
--- A small public API so other addons (such as Stashwise) can show Coinwise's
+-- A small public API so other addons (such as Packwise) can show Coinwise's
 -- keep / vendor / auction decision for each bag slot. It is the only global
 -- Coinwise creates besides its SavedVariables, slash command and frames.
 --

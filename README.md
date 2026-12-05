@@ -65,9 +65,9 @@ You can also turn off automatic junk selling, stop the window opening by itself,
 - `/cw resetbutton`: move the minimap button back
 - `/cw resetwindow`: move the window back
 
-## Works with Stashwise
+## Works with Packwise
 
-[Stashwise](https://github.com/skyweezydeezy/Stashwise) shows all your bags as one window. With Coinwise installed it sorts that window into **Auction**, **Vendor** and **Keep**, most valuable first, using the same decisions you see here. Alt-clicking an item in Stashwise changes its tag in Coinwise too.
+[Packwise](https://github.com/skyweezydeezy/Packwise) shows all your bags as one window. With Coinwise installed it sorts that window into **Auction**, **Vendor** and **Keep**, most valuable first, using the same decisions you see here. Alt-clicking an item in Packwise changes its tag in Coinwise too.
 
 Other addons can read Coinwise's decisions through `CoinwiseAPI`; see the top of [`API.lua`](Coinwise/API.lua).
 
@@ -77,7 +77,7 @@ Coinwise works on its own and also comes in the [WoW AddOns](https://github.com/
 
 - [Wayflare](https://github.com/skyweezydeezy/Wayflare): search NPCs on the World Map
 - [RealmPulse](https://github.com/skyweezydeezy/RealmPulse): a movable latency light
-- [Stashwise](https://github.com/skyweezydeezy/Stashwise): all your bags in one sorted window
+- [Packwise](https://github.com/skyweezydeezy/Packwise): all your bags in one sorted window
 
 The [Windows setup](https://github.com/skyweezydeezy/WoW-AddOns/releases/latest/download/WoW-AddOns-Setup.exe) installs them all with a few clicks. None of them needs another, and each keeps its own settings.
 
